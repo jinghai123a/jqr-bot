@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""修复：回调走 195.114.193.237；ADB 隧道仍用 VMOS API 返回的 SSH 主机。"""
+"""修复：回调走 <RIGHT_TUNNEL_BIND_IP>；ADB 隧道仍用 VMOS API 返回的 SSH 主机。"""
 from __future__ import annotations
 
 import os
 import time
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
-DEDICATED = "195.114.193.237"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
+DEDICATED = os.environ.get("BOT_LISTENER_TUNNEL_BIND", "")
 CALLBACK = f"http://{DEDICATED}:3000/api/vmos/callback"
 R = "/home/bot/55chat-bot"
 
@@ -72,7 +72,7 @@ print("=== restart panel (non-blocking) ===")
 run(ssh, "pkill -f 'node dist/server' 2>/dev/null; sleep 1; true", t=15)
 ssh.exec_command(f"cd {R} && nohup node dist/server.cjs >> logs/server.log 2>&1 &")
 time.sleep(5)
-print(run(ssh, f"pgrep -af 'node dist/server' | head -2", t=15))
+print(run(ssh, "pgrep -af 'node dist/server' | head -2", t=15))
 print(run(ssh, f"curl -s -o /dev/null -w '%{{http_code}}' -X POST {CALLBACK} -H 'Content-Type: application/json' -d '{{\"taskBusinessType\":999}}'", t=15))
 print(run(ssh, f"tail -1 {R}/logs/vmos-callback.log 2>/dev/null", t=15))
 

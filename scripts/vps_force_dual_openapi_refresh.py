@@ -6,7 +6,6 @@ import json
 import os
 import sys
 import tempfile
-import time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -15,21 +14,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from bot_ops.config import _parse_env_file, load_vps_config
-from bot_ops.deploy_secrets import push_runtime_secrets
-from bot_ops.ssh_client import VpsSSH
-from bot_ops.vps_ports import dual_adb_online, dual_adb_ports
-from bot_tunnel import (
+from bot_ops.config import _parse_env_file, load_vps_config  # noqa: E402
+from bot_ops.deploy_secrets import push_runtime_secrets  # noqa: E402
+from bot_ops.ssh_client import VpsSSH  # noqa: E402
+from bot_ops.vps_ports import dual_adb_online  # noqa: E402
+from bot_tunnel import (  # noqa: E402
     fetch_adb_with_backoff,
     parse_ssh_command,
     refresh_side_credentials,
     resolve_pad_code,
     write_tunnel_env,
 )
-from bot_tunnel.daemon import build_daemon_sides
-from bot_tunnel.ssh_parse import rewrite_adb_connect_port, rewrite_ssh_forward_port
-from scripts.vmos_api.transport import mask_proxy_url, proxy_from_env
-from vmos_api_client import VmosApiClient
+from bot_tunnel.daemon import build_daemon_sides  # noqa: E402
+from bot_tunnel.ssh_parse import rewrite_adb_connect_port, rewrite_ssh_forward_port  # noqa: E402
+from scripts.vmos_api.transport import mask_proxy_url, proxy_from_env  # noqa: E402
+from vmos_api_client import VmosApiClient  # noqa: E402
 
 R = "/home/bot/55chat-bot"
 BJ = ZoneInfo("Asia/Shanghai")
@@ -57,7 +56,7 @@ def _ensure_local_vmos_api() -> dict[str, str]:
                     env[key] = val
     ak = (env.get("VMOS_ACCESS_KEY") or "").strip()
     sk = (env.get("VMOS_SECRET_KEY") or "").strip()
-    cb = (env.get("VMOS_CALLBACK_URL") or "http://195.114.193.136:3000/api/vmos/callback").strip()
+    cb = (env.get("VMOS_CALLBACK_URL") or os.environ.get("VMOS_CALLBACK_URL", "http://<YOUR_VPS_IP>:3000/api/vmos/callback")).strip()
     if not ak or not sk:
         raise RuntimeError("VMOS_ACCESS_KEY / VMOS_SECRET_KEY missing")
     if len(sk) < 20:
@@ -157,8 +156,6 @@ def main() -> int:
     pads_cfg = json.loads((ROOT / "config" / "vmos-pads.json").read_text(encoding="utf-8"))
     rport = str((pads_cfg.get("right") or {}).get("local_port") or "58433")
     lport = str((pads_cfg.get("left") or {}).get("local_port") or "55612")
-    right_code = str((pads_cfg.get("right") or {}).get("pad_code") or "ATP6416I3I1E6KPM")
-    left_code = str((pads_cfg.get("left") or {}).get("pad_code") or "APP5AU4BB269OR35")
 
     pads: list = []
     models: dict = {}
@@ -167,7 +164,6 @@ def main() -> int:
         print(f"OpenAPI OK — {len(pads)} pads")
     except Exception as exc:
         print(f"list_pads skip: {exc}")
-    pad_codes = [str(p.get("padCode") or "") for p in pads if p.get("padCode")] or [right_code, left_code]
 
     with VpsSSH(load_vps_config(ROOT)) as ssh:
         ssh.run(

@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""专用网 195.114.193.237：回调路由 + 隧道 + 防断线 watchdog + 重启。"""
+"""专用网 <RIGHT_TUNNEL_BIND_IP>：回调路由 + 隧道 + 防断线 watchdog + 重启。"""
 from __future__ import annotations
 
 import os
-import re
 import textwrap
 import time
 
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
-DEDICATED = "195.114.193.237"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
+DEDICATED = os.environ.get("BOT_LISTENER_TUNNEL_BIND", "")
 CALLBACK = f"http://{DEDICATED}:3000/api/vmos/callback"
 R = "/home/bot/55chat-bot"
 PORTS = {"BOT_LISTENER_ADB_PORT": "60478", "BOT_CLICKER_ADB_PORT": "52718"}
@@ -58,7 +57,7 @@ app.post("/api/vmos/callback", (req, res) => {
 # .env APP_URL
 envp = Path("/home/bot/55chat-bot/.env")
 env = envp.read_text(encoding="utf-8")
-new_url = 'APP_URL="http://195.114.193.237:3000"'
+new_url = 'APP_URL="http://<YOUR_VPS_IP>:3000"'
 if re.search(r'^APP_URL=', env, re.M):
     env = re.sub(r'^APP_URL=.*', new_url, env, flags=re.M)
 else:
@@ -79,7 +78,7 @@ bt = re.sub(r"^BOT_SKIP_BOT_IDS=.*\\n", "", bt, flags=re.M)
 bep.write_text(bt, encoding="utf-8")
 print("bot-start.env ok")
 
-# tunnel env — 勿改 SSH_HOST（专用网 195.114.193.237 仅用于回调，不是云机 SSH 网关）
+# tunnel env — 勿改 SSH_HOST（专用网 <RIGHT_TUNNEL_BIND_IP> 仅用于回调，不是云机 SSH 网关）
 
 # vmos-pads local_port
 import json
@@ -119,7 +118,7 @@ for db in [Path("/home/bot/55chat-bot/finance.db")]:
 ex = Path("/home/bot/55chat-bot/config/vmos-api.env.example")
 if ex.exists():
     txt = ex.read_text(encoding="utf-8")
-    line = "# 回调 URL 在 VMOS 控制台填: http://195.114.193.237:3000/api/vmos/callback"
+    line = "# 回调 URL 在 VMOS 控制台填: http://<YOUR_VPS_IP>:3000/api/vmos/callback"
     if "回调 URL" in txt:
         txt = re.sub(r"# 回调 URL.*", line, txt)
     else:
@@ -216,7 +215,7 @@ def main():
     print(run(ssh, "adb devices -l | grep -E '52718|60478'"))
 
     print("=== cron watchdog ===")
-    cron_py = f"""
+    cron_py = """
 import subprocess
 cur = subprocess.run(['crontab','-l'], capture_output=True, text=True)
 existing = cur.stdout if cur.returncode==0 else ''

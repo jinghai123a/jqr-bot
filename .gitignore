@@ -14,6 +14,8 @@ config/vps-ssh.env
 config/vmos-api.env
 config/vmos-proxy.env
 config/tunnel-creds.local.env
+config/vmos-console-snapshot.json
+config/local-vm.env
 config/本地-VMOS-开发者凭证.md
 
 # Local dev caches

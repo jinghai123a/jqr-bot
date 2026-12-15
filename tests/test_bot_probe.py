@@ -2,15 +2,12 @@
 from __future__ import annotations
 
 import http.client
-import io
 import json
-import socket
 import sys
 import threading
 import time
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -51,23 +48,10 @@ class ProbeServerTests(unittest.TestCase):
         self.assertEqual(started, [])
 
     def test_integration_paths_and_invalid_json(self) -> None:
-        events.reset_events_for_tests()
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
-        sock.close()
-
         from http.server import HTTPServer
 
         class _OneShotHandler(ProbeHttpHandler):
             pass
-
-        srv_holder: dict[str, HTTPServer] = {}
-
-        def _serve_once() -> None:
-            srv = HTTPServer(("127.0.0.1", port), _OneShotHandler)
-            srv_holder["srv"] = srv
-            srv.handle_request()
 
         for path, body, expect_status, expect_queue in (
             ("/event", json.dumps({"command": "1"}), 200, 1),
@@ -76,53 +60,64 @@ class ProbeServerTests(unittest.TestCase):
             ("/event", "not-json", 400, 0),
         ):
             events.reset_events_for_tests()
+            srv_holder: dict[str, HTTPServer] = {}
+            ready = threading.Event()
+
+            def _serve_once(holder=srv_holder, evt=ready) -> None:
+                srv = HTTPServer(("127.0.0.1", 0), _OneShotHandler)
+                holder["srv"] = srv
+                evt.set()
+                srv.handle_request()
+
             th = threading.Thread(target=_serve_once, daemon=True)
             th.start()
-            time.sleep(0.05)
+            self.assertTrue(ready.wait(timeout=2), msg=f"server not ready for path={path}")
+            port = srv_holder["srv"].server_address[1]
             conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
-            conn.request("POST", path, body=body, headers={"Content-Type": "application/json"})
-            resp = conn.getresponse()
-            self.assertEqual(resp.status, expect_status, msg=f"path={path}")
-            resp.read()
-            conn.close()
-            if "srv" in srv_holder:
-                srv_holder["srv"].server_close()
-            th.join(timeout=2)
+            try:
+                conn.request("POST", path, body=body, headers={"Content-Type": "application/json"})
+                resp = conn.getresponse()
+                self.assertEqual(resp.status, expect_status, msg=f"path={path}")
+                resp.read()
+            finally:
+                conn.close()
+                th.join(timeout=2)
+                if "srv" in srv_holder:
+                    srv_holder["srv"].server_close()
             drained = events.drain_events()
             self.assertEqual(len(drained), expect_queue, msg=f"path={path}")
 
     def test_integration_post_to_free_port(self) -> None:
+        from http.server import HTTPServer
+
         events.reset_events_for_tests()
         reset_server_state_for_tests()
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
-        sock.close()
-
         srv_holder: dict[str, HTTPServer] = {}
+        ready = threading.Event()
 
         def _serve() -> None:
-            srv = __import__("http.server", fromlist=["HTTPServer"]).HTTPServer(
-                ("127.0.0.1", port), ProbeHttpHandler
-            )
+            srv = HTTPServer(("127.0.0.1", 0), ProbeHttpHandler)
             srv_holder["srv"] = srv
+            ready.set()
             srv.handle_request()
 
         th = threading.Thread(target=_serve, daemon=True)
         th.start()
-        time.sleep(0.05)
+        self.assertTrue(ready.wait(timeout=2))
+        port = srv_holder["srv"].server_address[1]
 
         payload = json.dumps({"sender": "test", "command": "ping"})
         conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
-        conn.request("POST", "/event", body=payload, headers={"Content-Type": "application/json"})
-        resp = conn.getresponse()
-        self.assertEqual(resp.status, 200)
-        self.assertEqual(resp.read(), b"ok")
-        conn.close()
-
-        if "srv" in srv_holder:
-            srv_holder["srv"].server_close()
-        th.join(timeout=2)
+        try:
+            conn.request("POST", "/event", body=payload, headers={"Content-Type": "application/json"})
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 200)
+            self.assertEqual(resp.read(), b"ok")
+        finally:
+            conn.close()
+            th.join(timeout=2)
+            if "srv" in srv_holder:
+                srv_holder["srv"].server_close()
 
         drained = events.drain_events()
         self.assertEqual(len(drained), 1)

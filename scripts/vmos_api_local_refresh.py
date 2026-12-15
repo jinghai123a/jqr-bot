@@ -10,7 +10,7 @@ from pathlib import Path
 
 import paramiko
 
-HOST, R = "46.183.27.174", "/home/bot/55chat-bot"
+HOST, R = os.environ.get("VPS_HOST", ""), "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 PADS_JSON = ROOT / "config" / "vmos-pads.json"
 sys.path.insert(0, str(ROOT))

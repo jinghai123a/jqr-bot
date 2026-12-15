@@ -2,12 +2,13 @@
 """滚到底 + 抓屏 + 读 UI 文字，对照群里可见内容。"""
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
 import paramiko
 
-HOST, R, PW = "46.183.27.174", "/home/bot/55chat-bot", "Aa112211@@785*"
+HOST, R, PW = os.environ.get("VPS_HOST", ""), "/home/bot/55chat-bot", os.environ.get("VPS_PASSWORD", "")
 OUT = Path(__file__).resolve().parents[1] / "logs" / "visual-now"
 
 

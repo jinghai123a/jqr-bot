@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 
 import paramiko
 
-HOST, PW, R = "46.183.27.174", "Aa112211@@785*", "/home/bot/55chat-bot"
+HOST, PW, R = os.environ.get("VPS_HOST", ""), os.environ.get("VPS_PASSWORD", ""), "/home/bot/55chat-bot"
 RIGHT = "127.0.0.1:60478"
 LEFT = "localhost:56121"
 LOG = f"{R}/logs/bot.log"
@@ -54,7 +54,7 @@ def main() -> int:
     bal_out = run(ssh, f"cd {R} && python3 scripts/_e2e_balance_once.py", 90)
     got_bal = "ENQUEUE True" in bal_out and "NO_REPLY" not in bal_out
     time.sleep(2.5)
-    send_ln = tail_grep(ssh, r"已回复|发送完成|积分：|用户：\[qwer\]")
+    tail_grep(ssh, r"已回复|发送完成|积分：|用户：\[qwer\]")
     print(f"[{'PASS' if got_bal else 'FAIL'}] 扣1 入队+发送")
     print("  ", bal_out.strip().splitlines()[-1] if bal_out.strip() else "(empty)")
     fails += 0 if got_bal else 1

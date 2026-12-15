@@ -1,9 +1,9 @@
-# 双网合并提速：管理员配置主备路由 + 可选安装 Speedify 真叠加
+﻿# 双网合并提速：管理员配置主备路由 + 可选安装 Speedify 真叠加
 # 用法：右键「以管理员身份运行」或在提升后的 PowerShell 中执行
 $ErrorActionPreference = 'Continue'
 $WifiProfile = '1211'
 $WifiIface = 'WLAN'
-$VpsHosts = @('46.183.27.174')
+$VpsHosts = @($env:VPS_HOST | Where-Object { $_ })
 $SpeedifyInstaller = Join-Path $env:TEMP 'SpeedifyInstaller.exe'
 $SpeedifyUrl = 'https://download.speedify.com/SpeedifyInstaller.exe'
 

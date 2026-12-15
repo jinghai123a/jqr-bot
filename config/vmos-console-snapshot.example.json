@@ -1,0 +1,43 @@
+{
+  "_updated": "YYYY-MM-DDTHH:MM:SS+08:00",
+  "_source": "VMOS Console instance & local debug snapshot template",
+  "_note": "Copy to config/vmos-console-snapshot.json (gitignored) and fill in full ssh_pass from the VMOS console.",
+  "left": {
+    "pad_code": "<LEFT_PAD_CODE>",
+    "role": "CLICKER",
+    "bot_id": "bot-3",
+    "android": 15,
+    "device_model": "V03",
+    "export_ip": "<LEFT_EXPORT_IP>",
+    "ip_region": "HK-HongKong",
+    "prod_local_port": 55612,
+    "adb_server_port": 5039,
+    "tunnel_bind": "<LEFT_TUNNEL_BIND_IP>",
+    "console_ssh_host": "<LEFT_CONSOLE_SSH_HOST>",
+    "console_ssh_port": 1824,
+    "console_ssh_user": "s",
+    "console_local_port": 64914,
+    "console_ssh_command": "ssh -oStrictHostKeyChecking=accept-new s@<LEFT_CONSOLE_SSH_HOST> -p 1824 -L 64914:localhost:1 -Nf",
+    "console_adb_command": "adb connect localhost:64914",
+    "ssh_pass": "<REPLACE_WITH_VMOS_CONSOLE_SSH_PASS>"
+  },
+  "right": {
+    "pad_code": "<RIGHT_PAD_CODE>",
+    "role": "LISTENER",
+    "bot_id": "bot-4",
+    "android": 13,
+    "device_model": "V03",
+    "export_ip": "<RIGHT_EXPORT_IP>",
+    "ip_region": "SG-Singapore",
+    "prod_local_port": 58433,
+    "adb_server_port": 5038,
+    "tunnel_bind": "<RIGHT_TUNNEL_BIND_IP>",
+    "console_ssh_host": "<RIGHT_CONSOLE_SSH_HOST>",
+    "console_ssh_port": 1824,
+    "console_ssh_user": "s",
+    "console_local_port": 59065,
+    "console_ssh_command": "ssh -oStrictHostKeyChecking=accept-new s@<RIGHT_CONSOLE_SSH_HOST> -p 1824 -L 59065:localhost:1 -Nf",
+    "console_adb_command": "adb connect localhost:59065",
+    "ssh_pass": "<REPLACE_WITH_VMOS_CONSOLE_SSH_PASS>"
+  }
+}

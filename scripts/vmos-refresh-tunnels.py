@@ -92,7 +92,7 @@ from bot_tunnel.expire_schedule import (  # noqa: E402
 
 )
 
-from bot_tunnel.post_refresh import verify_dual_tunnels
+from bot_tunnel.post_refresh import verify_dual_tunnels  # noqa: E402
 
 from vmos_api_client import VmosApiClient  # noqa: E402
 
@@ -315,7 +315,8 @@ def main() -> int:
 
     pads_cfg_path = ROOT / "config" / "vmos-pads.json"
 
-    pads_cfg = json.loads(pads_cfg_path.read_text(encoding="utf-8")) if pads_cfg_path.exists() else {}
+    if pads_cfg_path.exists():
+        json.loads(pads_cfg_path.read_text(encoding="utf-8"))
 
 
 
@@ -449,7 +450,10 @@ def main() -> int:
 
     callback = api_env.get("VMOS_CALLBACK_URL") or ""
 
-    panel_ok = "127.0.0.1:3000" in callback or "195.114.193.237:3000" in callback
+    panel_host = (os.environ.get("BOT_PANEL_HOST") or "").strip()
+    panel_ok = "127.0.0.1:3000" in callback or (
+        bool(panel_host) and f"{panel_host}:3000" in callback
+    )
 
     if callback:
 

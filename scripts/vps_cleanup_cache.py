@@ -2,12 +2,13 @@
 """VPS 清缓存/旧日志/视觉截图 + 部署坐标修复 + 重启。"""
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
 import paramiko
 
-HOST, PW, R = "46.183.27.174", "Aa112211@@785*", "/home/bot/55chat-bot"
+HOST, PW, R = os.environ.get("VPS_HOST", ""), os.environ.get("VPS_PASSWORD", ""), "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 
 

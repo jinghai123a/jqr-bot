@@ -2,9 +2,10 @@
 """清理 VPS 重复 cron：只保留 cloud_dual_watch + watch-log-stall + 6h 隧道刷新。"""
 from __future__ import annotations
 
+import os
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
 
 # 保留项（其余 root crontab / cron.d 里的巡检类任务一律去掉）

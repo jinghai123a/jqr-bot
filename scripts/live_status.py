@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """实时状态快照：双机页面 + 近30min关键log。"""
+import os
 import paramiko
 from datetime import datetime, timezone
 
-H, R = "46.183.27.174", "/home/bot/55chat-bot"
+H, R = os.environ.get("VPS_HOST", ""), "/home/bot/55chat-bot"
 ssh = paramiko.SSHClient()
 ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-ssh.connect(H, username="root", password="Aa112211@@785*", timeout=30)
+ssh.connect(H, username="root", password=os.environ.get("VPS_PASSWORD", ""), timeout=30)
 
 
 def run(cmd: str, t: int = 90) -> str:

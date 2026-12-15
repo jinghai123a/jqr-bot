@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import paramiko
 
-HOST, PW, R = "46.183.27.174", "Aa112211@@785*", "/home/bot/55chat-bot"
+HOST, PW, R = os.environ.get("VPS_HOST", ""), os.environ.get("VPS_PASSWORD", ""), "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 MAX_ROUNDS = 8
 PASS_STREAK = 2

@@ -2,9 +2,9 @@
 """VPS 全面健康检查 + 修复部署 + 测试。"""
 from __future__ import annotations
 
+import os
 import io
 import json
-import sys
 import tarfile
 import time
 from pathlib import Path
@@ -12,7 +12,7 @@ from pathlib import Path
 import paramiko
 
 ROOT = Path(__file__).resolve().parent.parent
-VPS = ("46.183.27.174", "root", "Aa112211@@785*")
+VPS = (os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", ""))
 REMOTE = "/home/bot/55chat-bot"
 LISTENER = "127.0.0.1:54936"
 

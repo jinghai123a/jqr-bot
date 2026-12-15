@@ -2,6 +2,7 @@
 """快速验证 VPS：heapq 修复、回群、探针 e2e。"""
 from __future__ import annotations
 
+import os
 import json
 import time
 from pathlib import Path
@@ -10,7 +11,7 @@ import paramiko
 
 ROOT = Path(__file__).resolve().parent.parent
 
-VPS = ("46.183.27.174", "root", "Aa112211@@785*")
+VPS = (os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", ""))
 REMOTE = "/home/bot/55chat-bot"
 
 

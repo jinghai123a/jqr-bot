@@ -3,7 +3,7 @@ import os
 import time
 import paramiko
 
-H, PW, R = "46.183.27.174", "Aa112211@@785*", "/home/bot/55chat-bot"
+H, PW, R = os.environ.get("VPS_HOST", ""), os.environ.get("VPS_PASSWORD", ""), "/home/bot/55chat-bot"
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

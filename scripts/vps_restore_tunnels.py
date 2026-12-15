@@ -3,7 +3,7 @@ import os
 import time
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -38,6 +38,6 @@ print(run(ssh, f"bash {R}/scripts/tunnel-left.sh 2>&1", 45))
 print("=== right tunnel ===")
 print(run(ssh, f"bash {R}/scripts/tunnel-right.sh 2>&1", 45))
 print(run(ssh, "adb devices -l", 20))
-print(run(ssh, f"curl -s -m 5 -X POST http://127.0.0.1:3000/api/vmos/callback -H 'Content-Type: application/json' -d '{{\"taskBusinessType\":999}}'", 10))
+print(run(ssh, "curl -s -m 5 -X POST http://127.0.0.1:3000/api/vmos/callback -H 'Content-Type: application/json' -d '{\"taskBusinessType\":999}'", 10))
 print(run(ssh, f"bash {R}/scripts/restart-55chat-bot.sh 2>&1 | tail -6", 60))
 ssh.close()

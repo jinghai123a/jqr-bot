@@ -2,9 +2,10 @@
 """VPS 即时诊断：双机 UI + 期号 + 最近日志。"""
 from __future__ import annotations
 
+import os
 import paramiko
 
-HOST, PW, R = "46.183.27.174", "Aa112211@@785*", "/home/bot/55chat-bot"
+HOST, PW, R = os.environ.get("VPS_HOST", ""), os.environ.get("VPS_PASSWORD", ""), "/home/bot/55chat-bot"
 
 
 def main() -> None:

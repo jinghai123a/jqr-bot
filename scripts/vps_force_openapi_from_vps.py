@@ -2,6 +2,7 @@
 """Push VMOS creds to VPS, run OpenAPI refresh ON VPS (avoid local IP rate limit)."""
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -9,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from bot_ops.config import _parse_env_file, load_vps_config
-from bot_ops.deploy_secrets import push_runtime_secrets
-from bot_ops.ssh_client import VpsSSH
+from bot_ops.config import _parse_env_file, load_vps_config  # noqa: E402
+from bot_ops.deploy_secrets import push_runtime_secrets  # noqa: E402
+from bot_ops.ssh_client import VpsSSH  # noqa: E402
 
 R = "/home/bot/55chat-bot"
 PY = f"{R}/.venv/bin/python3"
@@ -92,7 +93,7 @@ def _sync_local_vmos_api() -> None:
         raise RuntimeError(f"incomplete VMOS creds AK={len(ak)} SK={len(sk)}")
     (ROOT / "config" / "vmos-api.env").write_text(
         f"VMOS_ACCESS_KEY={ak}\nVMOS_SECRET_KEY={sk}\n"
-        f"VMOS_CALLBACK_URL=http://195.114.193.136:3000/api/vmos/callback\n",
+        f"VMOS_CALLBACK_URL={os.environ.get('VMOS_CALLBACK_URL', 'http://<YOUR_VPS_IP>:3000/api/vmos/callback')}\n",
         encoding="utf-8",
     )
     print(f"synced vmos-api.env AK={len(ak)} SK={len(sk)}")

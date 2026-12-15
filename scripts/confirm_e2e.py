@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-import json
+import os
 import re
 import subprocess
 import sys
@@ -14,14 +14,14 @@ from pathlib import Path
 
 import paramiko
 
-HOST, R = "46.183.27.174", "/home/bot/55chat-bot"
+HOST, R = os.environ.get("VPS_HOST", ""), "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def ssh():
     s = paramiko.SSHClient()
     s.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    s.connect(HOST, username="root", password="Aa112211@@785*", timeout=30)
+    s.connect(HOST, username="root", password=os.environ.get("VPS_PASSWORD", ""), timeout=30)
     return s
 
 
@@ -61,7 +61,7 @@ def main() -> int:
         ok = activity_group(serial, s)
         print(f"  {label}: {'GroupChatActivity OK' if ok else 'NOT in group chat activity'}")
         if not ok and label == "listener":
-            fails.append(f"右机 Activity 不在群聊")
+            fails.append("右机 Activity 不在群聊")
 
     print("\n=== 2/4 视觉三连拍（5s 间隔）===")
     listener_hits = 0

@@ -2,12 +2,12 @@
 """部署隧道自愈修复（强制 LF 换行，避免 Windows CRLF 搞坏 VPS bash）。"""
 from __future__ import annotations
 
-import time
+import os
 from pathlib import Path
 
 import paramiko
 
-HOST, PW, R = "46.183.27.174", "Aa112211@@785*", "/home/bot/55chat-bot"
+HOST, PW, R = os.environ.get("VPS_HOST", ""), os.environ.get("VPS_PASSWORD", ""), "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 
 UPLOAD = (

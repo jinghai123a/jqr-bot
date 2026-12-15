@@ -1,9 +1,9 @@
-# 双网并存：WiFi + 有线 — 建议右键「以管理员身份运行」
+﻿# 双网并存：WiFi + 有线 — 建议右键「以管理员身份运行」
 $ErrorActionPreference = 'Stop'
 $WifiProfile = '1211'   # 1201 无密码不可用；已保存可连的是 1211
 $WifiIface = 'WLAN'
 # 机器人 VPS（走最快口，避免 WiFi/有线抢默认路由时抖动）
-$VpsHosts = @('46.183.27.174')
+$VpsHosts = @($env:VPS_HOST | Where-Object { $_ })
 
 function Get-ActiveIpv4Adapter {
     param([string]$AliasPattern)

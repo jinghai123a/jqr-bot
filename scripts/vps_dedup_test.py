@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """模拟连发扣1，验证只回复一次。"""
+import os
 import json
 import time
 
 import paramiko
 
-VPS = ("46.183.27.174", "root", "Aa112211@@785*")
+VPS = (os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", ""))
 REMOTE = "/home/bot/55chat-bot"
 
 

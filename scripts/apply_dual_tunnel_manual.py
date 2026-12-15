@@ -11,11 +11,11 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import json
+import json  # noqa: E402
 
-from bot_ops.config import load_vps_config
-from bot_ops.ssh_client import VpsSSH
-from bot_tunnel import (
+from bot_ops.config import load_vps_config  # noqa: E402
+from bot_ops.ssh_client import VpsSSH  # noqa: E402
+from bot_tunnel import (  # noqa: E402
     load_env_file,
     parse_ssh_command,
     rewrite_adb_connect_port,
@@ -48,13 +48,13 @@ def _side_meta() -> dict[str, dict]:
     return {
         "right": {
             "canonical": ports["right"],
-            "bind": str((pads.get("right") or {}).get("match_egress_ip") or "195.114.193.237"),
+            "bind": str((pads.get("right") or {}).get("match_egress_ip") or os.environ.get("BOT_LISTENER_TUNNEL_BIND", "")),
             "tunnel": "tunnel-right.sh",
             "adb_p": "5038",
         },
         "left": {
             "canonical": ports["left"],
-            "bind": str((pads.get("left") or {}).get("match_egress_ip") or "195.114.193.136"),
+            "bind": str((pads.get("left") or {}).get("match_egress_ip") or os.environ.get("BOT_CLICKER_TUNNEL_BIND", "")),
             "tunnel": "tunnel-left.sh",
             "adb_p": "5039",
         },

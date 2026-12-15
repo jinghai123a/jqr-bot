@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from bot_ops.config import load_vps_config
-from bot_ops.ssh_client import VpsSSH
+from bot_ops.config import load_vps_config  # noqa: E402
+from bot_ops.ssh_client import VpsSSH  # noqa: E402
 
-OLD, NEW = "46.183.27.174", "195.114.193.136"
+OLD = os.environ.get("VPS_OLD_HOST", "")
+NEW = os.environ.get("VPS_NEW_HOST", "")
 R = "/home/bot/55chat-bot"
 
 

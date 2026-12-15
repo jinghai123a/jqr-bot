@@ -2,16 +2,17 @@
 """Sync VMOS creds + tunnel env to VPS, reconnect dual ADB (no OpenAPI if busy)."""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from bot_ops.config import _parse_env_file, load_vps_config
-from bot_ops.deploy_secrets import push_runtime_secrets
-from bot_ops.ssh_client import VpsSSH
-from bot_ops.vps_ports import dual_adb_online, dual_adb_ports
+from bot_ops.config import _parse_env_file, load_vps_config  # noqa: E402
+from bot_ops.deploy_secrets import push_runtime_secrets  # noqa: E402
+from bot_ops.ssh_client import VpsSSH  # noqa: E402
+from bot_ops.vps_ports import dual_adb_online, dual_adb_ports  # noqa: E402
 
 R = "/home/bot/55chat-bot"
 
@@ -30,7 +31,7 @@ def _sync_vmos_api() -> None:
     (ROOT / "config" / "vmos-api.env").write_text(
         f"VMOS_ACCESS_KEY={env['VMOS_ACCESS_KEY']}\n"
         f"VMOS_SECRET_KEY={env['VMOS_SECRET_KEY']}\n"
-        f"VMOS_CALLBACK_URL=http://195.114.193.136:3000/api/vmos/callback\n",
+        f"VMOS_CALLBACK_URL={os.environ.get('VMOS_CALLBACK_URL', 'http://<YOUR_VPS_IP>:3000/api/vmos/callback')}\n",
         encoding="utf-8",
     )
 
@@ -60,7 +61,7 @@ def main() -> int:
                 "from bot_tunnel import refresh_side_credentials, resolve_pad_code; "
                 "e=load_env_file(R/'config/vmos-api.env'); c=VmosApiClient(e['VMOS_ACCESS_KEY'],e['VMOS_SECRET_KEY'],timeout=90); "
                 "pads=json.loads((R/'config/vmos-pads.json').read_text()); "
-                "cfg={**(pads.get('right') or {}),'local_port':'58433','tunnel_file':R/'config/tunnel-right.env','tunnel_bind':'195.114.193.237'}; "
+                "cfg={**(pads.get('right') or {}),'local_port':'58433','tunnel_file':R/'config/tunnel-right.env','tunnel_bind':(pads.get('right') or {}).get('match_egress_ip','')}; "
                 "print('right', resolve_pad_code('right',cfg,[],{})); "
                 "ok,f=refresh_side_credentials('right',cfg,c,[],{},max_attempts=3); print('done',ok,f)\" 2>&1",
                 310,

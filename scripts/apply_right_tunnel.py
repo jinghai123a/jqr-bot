@@ -10,18 +10,17 @@ from pathlib import Path
 
 import paramiko
 
-HOST, PW, R = "46.183.27.174", "Aa112211@@785*", "/home/bot/55chat-bot"
+HOST = os.environ.get("VPS_HOST", "")
+PW = os.environ.get("VPS_PASSWORD", "")
+R = "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from bot_tunnel import write_tunnel_env  # noqa: E402
 
-SSH_HOST, SSH_PORT, SSH_USER = "129.227.134.130", "1824", "s"
-SSH_PASS = (
-    "7n3WtyI0/OzhHtCCtPzFv0PugO5fo9HwbJl0F2pG1Z5uImxS9BtXtze5Cc67JH3sLxmw9ieFzKW4JTZ6fJPg8Pv"
-    "+gC0nL+h57AKnSFG/z31EAXNdDPnR6NHmeXIQnc78e/QF2iLQFTOPF8LAhnbkkg/3YoXQYehPDSYOkRRAav5GIMGNLNgV5"
-    "clml8UDHRyzHxjVZYf19s7mIZ6OkgzTDoaWbltiMdOg9tFCJmVkMQ=="
-)
+SSH_HOST = os.environ.get("RIGHT_SSH_HOST", "")
+SSH_PORT, SSH_USER = "1824", "s"
+SSH_PASS = os.environ.get("RIGHT_SSH_PASS", "")
 LOCAL_PORT = "60478"
 
 

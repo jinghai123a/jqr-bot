@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import os
-import time
 
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
 BASE = os.path.dirname(os.path.abspath(__file__))
 CRON_LINE = (

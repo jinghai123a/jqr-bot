@@ -2,15 +2,12 @@
 """左机探针：批量发 3 张结算图并抓屏验证。"""
 from __future__ import annotations
 
-import glob
 import os
-import sys
-import time
 from pathlib import Path
 
 import paramiko
 
-HOST, R, PW = "46.183.27.174", "/home/bot/55chat-bot", "Aa112211@@785*"
+HOST, R, PW = os.environ.get("VPS_HOST", ""), "/home/bot/55chat-bot", os.environ.get("VPS_PASSWORD", "")
 SERIAL = "127.0.0.1:52718"
 ROOT = Path(__file__).resolve().parents[1]
 

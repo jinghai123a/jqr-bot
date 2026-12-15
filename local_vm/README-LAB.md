@@ -1,6 +1,6 @@
 # W49 本地 VMware 实验机（APS 镜像）
 
-按 `Desktop\123.txt` 与 APS `46.183.27.174` 同构，在 **本机 VM** 里跑 edge 全栈，云机隧道从 VM 出，不占用 APS。
+按 `Desktop\123.txt` 与 APS `<YOUR_VPS_IP>` 同构，在 **本机 VM** 里跑 edge 全栈，云机隧道从 VM 出，不占用 APS。
 
 ## 宿主机规格（已探测）
 

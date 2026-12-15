@@ -2,8 +2,8 @@
 """等「Setting up the system」结束 → 点 Restart → 等 SSH。"""
 from __future__ import annotations
 
+import os
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -46,7 +46,12 @@ def wait_ssh(timeout_sec: int = 900) -> bool:
         try:
             c = paramiko.SSHClient()
             c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-            c.connect("192.168.159.130", username="bot", password="w49-edge-lab", timeout=5)
+            c.connect(
+                os.environ.get("VM_HOST", "127.0.0.1"),
+                username=os.environ.get("VM_USER", "bot"),
+                password=os.environ.get("VM_PASSWORD", ""),
+                timeout=5,
+            )
             c.close()
             return True
         except Exception:

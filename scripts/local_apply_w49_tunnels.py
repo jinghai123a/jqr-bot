@@ -41,7 +41,7 @@ def _side_cfg(side: str, raw: dict[str, str]) -> dict[str, str]:
         "adb_command": adb_cmd,
         "port": port,
         "host": host,
-        "bind": bind or ("195.114.193.237" if side == "right" else "195.114.193.136"),
+        "bind": bind or (os.environ.get("BOT_LISTENER_TUNNEL_BIND", "") if side == "right" else os.environ.get("BOT_CLICKER_TUNNEL_BIND", "")),
     }
 
 

@@ -11,11 +11,11 @@
     "edge_brain_jwt_env": "EDGE_BRAIN_JWT"
   },
   "aps_production": {
-    "host": "195.114.193.136",
+    "host": "<YOUR_VPS_IP>",
     "bot_root": "/home/bot/55chat-bot",
-    "panel_bind": "195.114.193.136:3000",
-    "tunnel_bind_right": "195.114.193.237",
-    "tunnel_bind_left": "195.114.193.136"
+    "panel_bind": "<YOUR_VPS_IP>:3000",
+    "tunnel_bind_right": "<RIGHT_TUNNEL_BIND_IP>",
+    "tunnel_bind_left": "<LEFT_TUNNEL_BIND_IP>"
   },
   "local_vm_lab": {
     "vm_root": "/opt/55m-lab",

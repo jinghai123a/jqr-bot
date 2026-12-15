@@ -2,13 +2,14 @@
 """上传并执行右机 OSS 栈部署（不启动 bot）。"""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import paramiko
 
-HOST = "46.183.27.174"
+HOST = os.environ.get("VPS_HOST", "")
 USER = "root"
-PASSWORD = "Aa112211@@785*"
+PASSWORD = os.environ.get("VPS_PASSWORD", "")
 REMOTE = "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 

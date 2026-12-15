@@ -2,13 +2,14 @@
 """完成右机部署：启面板 API + OSS 栈 + bot + 测试。"""
 from __future__ import annotations
 
+import os
 import time
 
 import paramiko
 
-HOST = "46.183.27.174"
+HOST = os.environ.get("VPS_HOST", "")
 USER = "root"
-PASSWORD = "Aa112211@@785*"
+PASSWORD = os.environ.get("VPS_PASSWORD", "")
 ROOT = "/home/bot/55chat-bot"
 
 

@@ -2,6 +2,7 @@
 """推送 OpenAPI 右隧道凭证到 VPS（58433）并重连。"""
 from __future__ import annotations
 
+import os
 import re
 import sys
 import time
@@ -12,12 +13,12 @@ sys.path.insert(0, str(ROOT))
 
 from bot_ops.config import load_vps_config  # noqa: E402
 from bot_ops.ssh_client import VpsSSH  # noqa: E402
-from bot_tunnel.env_io import load_env_file, shell_env_line, write_tunnel_env  # noqa: E402
+from bot_tunnel.env_io import load_env_file, write_tunnel_env  # noqa: E402
 from bot_tunnel.ssh_parse import rewrite_adb_connect_port, rewrite_ssh_forward_port  # noqa: E402
 
 R = "/home/bot/55chat-bot"
 VPS_RPORT = "58433"
-BIND = "195.114.193.237"
+BIND = os.environ.get("BOT_LISTENER_TUNNEL_BIND", "")
 
 
 def _refresh_local_right(*, force: bool = False) -> Path:

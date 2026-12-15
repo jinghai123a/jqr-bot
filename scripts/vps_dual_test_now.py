@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+import os
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
 
 ssh = paramiko.SSHClient()
@@ -22,8 +23,8 @@ sections = [
     ("listener", f"grep -E 'listener-bot|sender-bot|target_group' {R}/logs/bot.log | tail -12"),
     ("clicker", f"grep -E 'clicker-bot|clicker-img' {R}/logs/bot.log | tail -8"),
     ("errors_1h", f"grep ERROR {R}/logs/bot.log | tail -5"),
-    ("probe_right", f"adb -s 127.0.0.1:60478 shell dumpsys window | grep -E 'mCurrentFocus|wuwu' | head -3"),
-    ("probe_left", f"adb -s 127.0.0.1:52718 shell dumpsys window | grep -E 'mCurrentFocus|wuwu' | head -3"),
+    ("probe_right", "adb -s 127.0.0.1:60478 shell dumpsys window | grep -E 'mCurrentFocus|wuwu' | head -3"),
+    ("probe_left", "adb -s 127.0.0.1:52718 shell dumpsys window | grep -E 'mCurrentFocus|wuwu' | head -3"),
 ]
 for name, cmd in sections:
     print(f"=== {name} ===")

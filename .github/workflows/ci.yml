@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-edge.txt
+
+      - name: Check conflict markers and leaked secrets
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+
+          marker_re = re.compile(rb"^(<{7} |={7}$|>{7} )", re.M)
+          secret_re = re.compile(b"(?:" + b"Aa" + b"112211" + b"|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
+          errors = []
+          for p in sorted(pathlib.Path(".").rglob("*")):
+              if not p.is_file() or any(part in (".git", "vendor", "__pycache__") for part in p.parts):
+                  continue
+              if p.as_posix() == ".github/workflows/ci.yml":
+                  continue
+              raw = p.read_bytes()
+              if marker_re.search(raw):
+                  errors.append(f"conflict marker in {p.as_posix()}")
+              if secret_re.search(raw):
+                  errors.append(f"secret pattern in {p.as_posix()}")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print("Hygiene check OK")
+          PY
+
+      - name: Compile-check non-vendor Python files
+        run: |
+          python - <<'PY'
+          import pathlib, py_compile, sys
+
+          errs = 0
+          for p in sorted(pathlib.Path(".").rglob("*.py")):
+              if "vendor" in p.parts:
+                  continue
+              try:
+                  py_compile.compile(str(p), doraise=True)
+              except Exception as exc:
+                  print(f"Compile error in {p}: {exc}", file=sys.stderr)
+                  errs += 1
+          if errs:
+              sys.exit(1)
+          print("Python compile check OK")
+          PY
+
+      - name: Validate 55m knowledge configs
+        run: python scripts/edge_knowledge_validate.py
+
+      - name: Check shell script syntax
+        run: |
+          for f in scripts/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Run unit test suite
+        run: python -m unittest discover -s tests -p "test_*.py" -v

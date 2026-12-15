@@ -2,9 +2,10 @@
 """用 W49 提供的 SSH 命令更新左机隧道(52718) + 55M 内 FlorisBoard 探针。"""
 from __future__ import annotations
 
+import os
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
 LEFT_OLD = "127.0.0.1:52840"
 LEFT_NEW = "127.0.0.1:52718"
@@ -40,7 +41,7 @@ for ln in left.read_text(encoding="utf-8").splitlines():
     elif ln.startswith("ADB_SERIAL="):
         lines.append("ADB_SERIAL=127.0.0.1:52718")
     elif ln.startswith("SSH_HOST="):
-        lines.append("SSH_HOST=98.98.37.2")
+        lines.append("SSH_HOST=<LEFT_SSH_HOST>")
     elif ln.startswith("SSH_PORT="):
         lines.append("SSH_PORT=1824")
     elif ln.startswith("SSH_USER="):

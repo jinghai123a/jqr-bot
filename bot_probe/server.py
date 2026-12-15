@@ -21,11 +21,17 @@ class ProbeHttpHandler(BaseHTTPRequestHandler):
         return
 
     def do_POST(self) -> None:
+        try:
+            length = max(0, int(self.headers.get("Content-Length", "0") or 0))
+        except ValueError:
+            length = 0
         if self.path not in ALLOWED_PROBE_PATHS:
+            if 0 < length <= 65536:
+                self.rfile.read(length)
             self.send_response(404)
+            self.send_header("Content-Length", "0")
             self.end_headers()
             return
-        length = int(self.headers.get("Content-Length", "0") or 0)
         raw = self.rfile.read(length) if length > 0 else b"{}"
         try:
             ev = json.loads(raw.decode("utf-8"))
@@ -33,10 +39,12 @@ class ProbeHttpHandler(BaseHTTPRequestHandler):
                 events.enqueue_event(ev)
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", "2")
             self.end_headers()
             self.wfile.write(b"ok")
         except Exception:
             self.send_response(400)
+            self.send_header("Content-Length", "0")
             self.end_headers()
 
 

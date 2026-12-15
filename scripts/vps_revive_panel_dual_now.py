@@ -29,7 +29,7 @@ from scripts.vmos_api_client import VmosApiClient  # noqa: E402
 
 R = "/home/bot/55chat-bot"
 PY = f"{R}/.venv/bin/python3"
-CALLBACK_IP = "195.114.193.136"
+CALLBACK_IP = os.environ.get("BOT_CLICKER_TUNNEL_BIND", "")
 CALLBACK = f"http://{CALLBACK_IP}:3000/api/vmos/callback"
 PADS_JSON = ROOT / "config" / "vmos-pads.json"
 
@@ -287,8 +287,8 @@ def main() -> int:
 
         print(
             ssh.run(
-                f"pgrep -af 'node dist/server|bot_dual_supervisor|spawn_main|edge_brain' | grep -v pgrep; "
-                f"echo '---'; adb -P 5038 devices; echo '---'; adb -P 5039 devices",
+                "pgrep -af 'node dist/server|bot_dual_supervisor|spawn_main|edge_brain' | grep -v pgrep; "
+                "echo '---'; adb -P 5038 devices; echo '---'; adb -P 5039 devices",
                 25,
             )
         )

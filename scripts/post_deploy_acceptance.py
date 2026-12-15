@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -86,7 +87,7 @@ def main() -> int:
     print("\n========== 任务清单核对（近 log）==========")
     log_tail = ssh_run(ssh, f"tail -n 4000 {R}/logs/bot.log", 30)
     pinned_ok = ssh_run(ssh, f"test -f {R}/config/pinned-coords.json && echo OK").strip()
-    print(f"  [OK] pinned-coords.json" if pinned_ok == "OK" else "  [FAIL] pinned-coords.json")
+    print("  [OK] pinned-coords.json" if pinned_ok == "OK" else "  [FAIL] pinned-coords.json")
     if pinned_ok != "OK":
         rc = 1
     for title, pattern in TASKS:

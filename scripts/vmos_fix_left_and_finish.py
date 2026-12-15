@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """修复左机 tunnel-left.env 端口 + 同步 SSH 密钥，并完成剩余部署。"""
+import os
 import paramiko
 import time
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PW = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
 
 
@@ -53,7 +54,7 @@ PY
     run(ssh, f"bash {R}/scripts/setup-cloud-clipboard.sh", timeout=600)
 
     # cron + systemd
-    run(ssh, f"""
+    run(ssh, """
 (crontab -l 2>/dev/null | grep -v '54936\\|58851\\|55chat-bot/vmos-dual' || true
  echo '*/2 * * * * /home/bot/55chat-bot/scripts/vmos-dual-watchdog.sh'
  echo '0 3 * * * cd /home/bot/55chat-bot && python3 scripts/vmos-refresh-tunnels.py --reconnect >> logs/vmos-refresh.log 2>&1'

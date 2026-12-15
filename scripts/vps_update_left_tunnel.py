@@ -2,13 +2,15 @@
 """更新左机 SSH 密钥 + 52718 隧道并重连。"""
 from __future__ import annotations
 
+import os
+
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST = os.environ.get("VPS_HOST", "")
+USER = os.environ.get("VPS_USER", "root")
+PW = os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
-SSH_KEY = (
-    "sGtdO68YuF4K17PhmHkGlod36+CTqbyZgJrFsglAVGNwMd6mWohbd6UokPyCjY91075eqSctuktDSUq0b7PSIfct1dmUlnR7X0hId6C+rsEoarYgmoe2Ehlfa2p97hlOMsc90r05YBK/17tZ+PNw9svn/jmvi05mz6TbJkWK1i85IyFAYkNcderwkT66o812UPWcGdtVM+xZvGzAGkkvwA1dpsKP7OpMOIUPniOcjOk="
-)
+SSH_KEY = os.environ.get("LEFT_SSH_PASS", "")
 
 
 def run(ssh: paramiko.SSHClient, cmd: str, timeout: int = 120) -> str:
@@ -39,7 +41,7 @@ left = root / "config/tunnel-left.env"
 lines = [
     "# clicker left machine (Hong Kong)",
     "LOCAL_PORT=52718",
-    "SSH_HOST=98.98.37.2",
+    "SSH_HOST=<LEFT_SSH_HOST>",
     "SSH_PORT=1824",
     "SSH_USER=s",
     f"SSH_PASS={{key}}",

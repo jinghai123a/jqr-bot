@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """右机隧道：强制 IPv4 (-4) 连接。"""
+import os
+
 import paramiko
 
-HOST, USER, PW = "46.183.27.174", "root", "Aa112211@@785*"
+HOST = os.environ.get("VPS_HOST", "")
+USER = os.environ.get("VPS_USER", "root")
+PW = os.environ.get("VPS_PASSWORD", "")
 R = "/home/bot/55chat-bot"
-KEY = (
-    "6kyxWl7zzKmIocoT++Oi7wFQ0ppfA3OFLrz3KbF5o7CDoDIonRM3XmXrH8/2ggdNB/oSntUwdG3jYBbdFM29KgIaKrLQP"
-    "+QZZacmDshhj3IS40cD+uKPl4JVhswizCFJHI/6pvlx+wR1643jDicnbGvYt5niLC5wL70FB2e4Dy+XOvQfylVrF+iBWO0NUWCxmLOi"
-    "/n5gjqMtFgoLcVlAoh0IDL2l2b9OTuVXKskjPA=="
-)
+KEY = os.environ.get("RIGHT_SSH_PASS", "")
 
 
 def run(ssh, cmd, t=120):
@@ -49,10 +49,11 @@ with ssh.open_sftp() as sftp:
 print(run(ssh, "pkill -f 'ssh.*60478:localhost' 2>/dev/null; sleep 1; true"))
 
 # 手动 IPv4 隧道测试
+ssh_host = os.environ.get("RIGHT_SSH_HOST", "<RIGHT_SSH_HOST>")
 manual = f"""
 export SSHPASS=$(cat {R}/secrets/adb_tunnel_key_right)
 sshpass -e ssh -4 -oStrictHostKeyChecking=accept-new -oServerAliveInterval=30 -oServerAliveCountMax=3 \
-  -N -L 60478:localhost:1 -p 1824 s@129.227.134.130 -f 2>&1
+  -N -L 60478:localhost:1 -p 1824 s@{ssh_host} -f 2>&1
 sleep 2
 adb connect 127.0.0.1:60478
 adb devices -l

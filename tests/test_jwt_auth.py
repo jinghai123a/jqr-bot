@@ -12,11 +12,23 @@ from edge_brain.jwt_auth import mint_service_token, verify_token
 
 class JwtAuthTests(unittest.TestCase):
     def setUp(self) -> None:
+        self._prev_edge_secret = os.environ.get("EDGE_BRAIN_JWT_SECRET")
+        self._prev_auth_disable = os.environ.get("EDGE_BRAIN_AUTH_DISABLE")
         os.environ["EDGE_BRAIN_JWT_SECRET"] = "test-secret-for-jwt-auth-unit-tests"
         os.environ.pop("EDGE_BRAIN_AUTH_DISABLE", None)
         self.client = TestClient(app)
         self.jwt = mint_service_token(sub="test")
         self.h = {"Authorization": f"Bearer {self.jwt}"}
+
+    def tearDown(self) -> None:
+        if self._prev_edge_secret is None:
+            os.environ.pop("EDGE_BRAIN_JWT_SECRET", None)
+        else:
+            os.environ["EDGE_BRAIN_JWT_SECRET"] = self._prev_edge_secret
+        if self._prev_auth_disable is None:
+            os.environ.pop("EDGE_BRAIN_AUTH_DISABLE", None)
+        else:
+            os.environ["EDGE_BRAIN_AUTH_DISABLE"] = self._prev_auth_disable
 
     def test_mint_and_verify(self) -> None:
         payload = verify_token(self.jwt)

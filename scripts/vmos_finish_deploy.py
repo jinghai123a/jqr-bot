@@ -2,14 +2,13 @@
 """快速完成 bootstrap 剩余步骤（API busy 时跳过 refresh）。"""
 from __future__ import annotations
 
-import subprocess
-import sys
+import os
 import time
 from pathlib import Path
 
 import paramiko
 
-HOST, USER, PASSWORD = "46.183.27.174", "root", "Aa112211@@785*"
+HOST, USER, PASSWORD = os.environ.get("VPS_HOST", ""), "root", os.environ.get("VPS_PASSWORD", "")
 REMOTE = "/home/bot/55chat-bot"
 ROOT = Path(__file__).resolve().parents[1]
 
