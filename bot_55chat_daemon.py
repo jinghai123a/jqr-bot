@@ -5298,12 +5298,17 @@ def is_group_chat_activity(serial: str) -> bool:
             if "groupchatactivity" in low or "group.chat" in low:
                 ok = True
                 break
-            # PopupWindow/IME 浮层盖住群聊时，焦点行不含 GroupChatActivity
-            if "popupwindow" in low and "wuwu." in low:
+            # PopupWindow/IME/ADB Keyboard 浮层盖住群聊时，焦点行不含 GroupChatActivity
+            if any(
+                m in low
+                for m in ("popupwindow", "inputmethod", "adbkeyboard", "keyboard")
+            ):
                 ok = _resumed_activity_is_group_chat(serial)
                 break
     except Exception:
         pass
+    if not ok:
+        ok = _resumed_activity_is_group_chat(serial)
     _GROUP_ACTIVITY_CACHE[serial] = (now, ok)
     return ok
 
