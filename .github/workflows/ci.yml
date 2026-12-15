@@ -21,7 +21,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-edge.txt
+          pip install -r requirements-edge.txt "paramiko>=3.4.0"
 
       - name: Check conflict markers and leaked secrets
         run: |
