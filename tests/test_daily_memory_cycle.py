@@ -28,14 +28,8 @@ class DailyMemoryCycleTests(unittest.TestCase):
             self.assertEqual(disk["phase"], "disk_clean")
             self.assertGreaterEqual(disk.get("spill_dirs_removed", 0), 1)
 
-            tmp = os.path.join(td, "tess_x.png")
-            # use /tmp pattern - create in tmp via env
-            import glob as g
-
-            import tempfile as tf
-
-            with tf.NamedTemporaryFile(
-                prefix="tess_", suffix=".png", delete=False, dir=tf.gettempdir()
+            with tempfile.NamedTemporaryFile(
+                prefix="tess_", suffix=".png", delete=False, dir=tempfile.gettempdir()
             ) as f:
                 f.write(b"t")
                 tmp_path = f.name

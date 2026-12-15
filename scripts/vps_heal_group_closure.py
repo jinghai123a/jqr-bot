@@ -2,7 +2,6 @@
 """VPS 一次性 heal：同步 gate + 左机出相册（不 restart daemon）。"""
 from __future__ import annotations
 
-import json
 import os
 import sys
 from pathlib import Path
@@ -11,11 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
 
-from bot_ops.runtime import apply_bot_start_env
+from bot_ops.runtime import apply_bot_start_env  # noqa: E402
 
 apply_bot_start_env(ROOT)
 
-import bot_55chat_daemon as d
+import bot_55chat_daemon as d  # noqa: E402
 
 
 def main() -> int:

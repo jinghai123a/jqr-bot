@@ -63,6 +63,8 @@ def kill_zombie_processes() -> None:
         from bot_ops.port_cleanup import kill_listeners_on_ports
 
         kill_listeners_on_ports((8770,))
+    except ImportError:
+        log.warning("[SRE] bot_ops.port_cleanup unavailable; skipping port cleanup")
     except Exception as ex:
         log.warning("[SRE] port cleanup: %s", ex)
     for pat in ("bot_55chat_daemon", "mock_gateway.py", "bot_dual_supervisor.py"):

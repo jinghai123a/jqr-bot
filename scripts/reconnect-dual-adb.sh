@@ -6,7 +6,7 @@ cd "$ROOT"
 # shellcheck disable=SC1091
 source "${ROOT}/config/bot-start.env" 2>/dev/null || true
 RPORT="${BOT_LISTENER_ADB_PORT:-58433}"
-LPORT="${BOT_CLICKER_ADB_PORT:-52840}"
+LPORT="${BOT_CLICKER_ADB_PORT:-55612}"
 RADB="${BOT_LISTENER_ADB_SERVER_PORT:-5038}"
 LADB="${BOT_CLICKER_ADB_SERVER_PORT:-5039}"
 LOG="${ROOT}/logs/tunnel-watch.log"
@@ -78,7 +78,7 @@ heal_side left "${LADB}" "${LPORT}" tunnel-left || LF=1
 dedupe_side "${RADB}" "${RPORT}"
 dedupe_side "${LADB}" "${LPORT}"
 
-    if [[ "${RF}" -eq 1 || "${LF}" -eq 1 ]]; then
+if [[ "${RF}" -eq 1 || "${LF}" -eq 1 ]]; then
   if [[ -f "${ROOT}/config/vmos-api.env" && -f "${ROOT}/scripts/vmos-refresh-tunnels.py" ]]; then
     echo "[$(ts)] try VMOS credential refresh (failed sides only)" | tee -a "${LOG}"
     if [[ "${RF}" -eq 1 ]]; then

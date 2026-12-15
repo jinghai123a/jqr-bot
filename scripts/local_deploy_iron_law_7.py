@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from bot_ops.config import load_vps_config
-from bot_ops.ssh_client import VpsSSH
+from bot_ops.config import load_vps_config  # noqa: E402
+from bot_ops.ssh_client import VpsSSH  # noqa: E402
 
 R = "/home/bot/55chat-bot"
 PY = f"{R}/.venv/bin/python3"

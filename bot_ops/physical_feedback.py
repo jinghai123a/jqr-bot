@@ -5,7 +5,6 @@ import json
 import logging
 import os
 import re
-import subprocess
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -131,7 +130,6 @@ def physical_feedback_check(
         log.warning("[PHYSICAL] capture failed serial=%s: %s", serial, ex)
 
     bubble_ts = extract_latest_bubble_time(texts, ref=api_deadline)
-    now_api = datetime.now(BEIJING)
     lag_sec = None
     if bubble_ts:
         lag_sec = (bubble_ts - api_deadline).total_seconds()

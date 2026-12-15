@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from bot_ops.config import load_vps_config
-from bot_ops.ssh_client import VpsSSH
+from bot_ops.config import load_vps_config  # noqa: E402
+from bot_ops.ssh_client import VpsSSH  # noqa: E402
 
 R = "/home/bot/55chat-bot"
 PY = f"{R}/.venv/bin/python3"
@@ -41,9 +41,9 @@ grep -q '^BOT_PHYSICAL_OPEN_SNIPPET_P0=' {R}/config/bot-start.env || \\
 
 def probe_tunnels(ssh: VpsSSH) -> tuple[bool, str]:
     out = ssh.run(
-        f"ss -tlnp | grep -E ':58433|:52840' ; "
-        f"adb -P 5038 -s 127.0.0.1:58433 shell echo OK_RIGHT 2>&1 ; "
-        f"adb -P 5039 -s 127.0.0.1:52840 shell echo OK_LEFT 2>&1",
+        "ss -tlnp | grep -E ':58433|:52840' ; "
+        "adb -P 5038 -s 127.0.0.1:58433 shell echo OK_RIGHT 2>&1 ; "
+        "adb -P 5039 -s 127.0.0.1:52840 shell echo OK_LEFT 2>&1",
         25,
     )
     ok = "OK_RIGHT" in out and "OK_LEFT" in out and "58433" in out and "52840" in out
@@ -58,7 +58,7 @@ def ensure_tunnels(ssh: VpsSSH, report: dict) -> bool:
         return True
 
     print("[§0] 双隧道 offline → reconnect-dual-adb")
-    rc_out = ssh.run(f"bash {R}/scripts/reconnect-dual-adb.sh 2>&1", 120)
+    ssh.run(f"bash {R}/scripts/reconnect-dual-adb.sh 2>&1", 120)
     ok, out = probe_tunnels(ssh)
     report["steps"].append({"name": "tunnel_after_reconnect", "ok": ok})
     if ok:
